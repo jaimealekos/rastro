@@ -1,4 +1,4 @@
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 # Textos de presentación. El README lleva los mismos (tests/test_presentation.py) y la
 # descripción del repositorio en GitHub es la sinopsis.

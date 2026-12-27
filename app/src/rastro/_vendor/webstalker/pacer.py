@@ -2,7 +2,8 @@
 
 Ver docs/modulos/pacer.md. Sin red y sin dependencias: reloj, azar y sueño se
 inyectan siempre como parámetros. El estado vive en memoria y las claves son
-independientes entre sí. No es seguro entre hilos.
+independientes entre sí. No es seguro entre hilos ni entre tareas que pidan a la
+vez con la misma clave: quien lo comparta pone su propio cerrojo.
 """
 
 from __future__ import annotations

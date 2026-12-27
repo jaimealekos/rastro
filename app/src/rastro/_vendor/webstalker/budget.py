@@ -69,9 +69,12 @@ class RequestBudget:
         return now.timestamp()
 
     def _prune(self) -> None:
-        cutoff = self._timestamp() - self._window_s
-        alive = [t for t in self._marks if t > cutoff]
-        if len(alive) != len(self._marks):
+        now = self._timestamp()
+        cutoff = now - self._window_s
+        # Una marca del futuro (reloj del sistema atrasado después de gastar) se
+        # trae a `now`: si no, ocuparía el tope hasta que el reloj la alcanzase.
+        alive = [min(t, now) for t in self._marks if t > cutoff]
+        if alive != self._marks:
             self._marks = alive
             self._persist()
 
@@ -102,7 +105,7 @@ class RequestBudget:
             ):
                 raise ValueError(f"las marcas no son números finitos: {raw!r}")
             self._marks = [float(t) for t in raw]
-        except (ValueError, TypeError, OSError) as exc:
+        except (ValueError, TypeError, OverflowError, OSError) as exc:
             self._marks = []
             self.load_error = f"presupuesto ilegible en {path}: {exc}"
         self._prune()

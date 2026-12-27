@@ -102,12 +102,17 @@ def classify_response(
     return classify_status(status, location, login_markers=login_markers)
 
 
+# Tope de la pista `Retry-After`: una cabecera desmedida no puede desbordar las
+# fechas de quien la sume. `backoff.register_block` la recorta mucho antes.
+MAX_RETRY_AFTER = timedelta(days=365)
+
+
 def parse_retry_after(value: str | None, now: datetime) -> timedelta | None:
     """Espera que pide la cabecera `Retry-After`, o `None` si no hay pista útil.
 
     Admite segundos enteros (con espacios alrededor) y fecha HTTP. Un valor
     ilegible no es un error de quien llama: simplemente no hay pista. Una fecha
-    ya pasada equivale a cero. `now` debe llevar zona horaria.
+    ya pasada equivale a cero y nada supera `MAX_RETRY_AFTER`. `now` debe llevar zona horaria.
     """
     if now.tzinfo is None:
         raise ValueError("now debe llevar zona horaria (tzinfo)")
@@ -123,12 +128,14 @@ def parse_retry_after(value: str | None, now: datetime) -> timedelta | None:
     except ValueError:
         seconds = None
     if seconds is not None:
-        return None if seconds < 0 else timedelta(seconds=seconds)
+        if seconds < 0:
+            return None
+        return timedelta(seconds=min(seconds, int(MAX_RETRY_AFTER.total_seconds())))
 
     try:
         fecha = parsedate_to_datetime(text)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     if fecha is None or fecha.tzinfo is None:
         return None
-    return max(timedelta(0), fecha - now)
+    return min(MAX_RETRY_AFTER, max(timedelta(0), fecha - now))

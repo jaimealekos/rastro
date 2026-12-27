@@ -11,7 +11,8 @@ from __future__ import annotations
 import random
 from datetime import datetime, timedelta
 
-from .jitter import Rand, jitter_down, jitter_symmetric
+from .clock import after, elapsed
+from .jitter import Rand, _draw, jitter_down, jitter_symmetric
 from .quiet_hours import QuietHours
 
 
@@ -37,12 +38,14 @@ def next_run_at(
     vence tal cual y no se sortea ni se aplica el silencio. Sin retroceso se
     aplica el jitter (hacia abajo por defecto) y, si hay `quiet`, se pospone al
     fin de la franja. Con `advance_spread` el trabajo se adelanta al azar dentro
-    de `[start - advance_spread, start)` en vez de posponerse.
+    de `[start - advance_spread, start)` en vez de posponerse, salvo que `now` ya
+    esté en ese margen o en la propia franja: el adelanto ya se gastó y repetirlo
+    encadenaría ejecuciones hasta el inicio del silencio, así que se pospone.
     """
     _check_aware(now)
     if blocked_until is not None:
         _check_aware(blocked_until, "blocked_until")
-        if blocked_until > now:
+        if elapsed(now, blocked_until) > timedelta(0):
             return blocked_until
     if advance_spread is not None and advance_spread < timedelta(0):
         raise ValueError(
@@ -53,17 +56,18 @@ def next_run_at(
         if symmetric
         else jitter_down(interval, jitter_ratio, rand)
     )
-    target = now + step
+    target = after(now, step)
     if quiet is not None and quiet.contains(target):
-        if advance_spread is None:
-            target = quiet.postpone(target)
-        else:
-            start = quiet.start_before(target)
-            target = max(now, start - advance_spread * rand())
-            if quiet.contains(target):
-                # Con rand()==0 el candidato cae justo en `start`, que está
-                # dentro; retrocedemos un segundo para no caer nunca en la franja.
-                target = start - timedelta(seconds=1)
+        # Si la hora de inicio se repite por el cambio de hora, vale la primera.
+        start = quiet.start_before(target).replace(fold=0)
+        if advance_spread is None or elapsed(now, start) <= advance_spread:
+            return quiet.postpone(target)
+        # Con rand()==0 el candidato caería justo en `start`, que ya está dentro
+        # de la franja: como muy tarde, un segundo antes.
+        target = after(start, -max(advance_spread * _draw(rand), timedelta(seconds=1)))
+        # Un inicio que no existe esa noche (salto de primavera) deja el
+        # candidato dentro de la franja: se pospone.
+        target = quiet.postpone(target)
     return target
 
 
@@ -82,4 +86,4 @@ def is_stale(
     if last_beat is None:
         return True
     _check_aware(last_beat, "last_beat")
-    return now - last_beat > interval * grace_factor
+    return elapsed(last_beat, now) > interval * grace_factor

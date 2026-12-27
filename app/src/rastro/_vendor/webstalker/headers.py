@@ -132,7 +132,8 @@ def _read_cache(cache_path: Path, now: datetime, max_age: timedelta) -> _Cache |
         checked_at = datetime.fromisoformat(raw["checked_at"])
         if type(major) is not int:
             return None
-        return _Cache(major=major, fresh=now - checked_at < max_age)
+        # Una consulta fechada en el futuro (reloj corregido) no cuenta como fresca.
+        return _Cache(major=major, fresh=timedelta(0) <= now - checked_at < max_age)
     except (OSError, ValueError, TypeError, KeyError):
         return None
 
@@ -169,7 +170,7 @@ def resolve_chrome_major(
         raise ValueError("now debe llevar zona horaria (tzinfo)")
 
     cached = _read_cache(cache_path, now, max_age)
-    if cached is not None and cached.fresh:
+    if cached is not None and cached.fresh and cached.major >= anchor.major:
         return ChromeResolution(major=cached.major, source="cache", error=None)
     cached_major = cached.major if cached is not None else None
 

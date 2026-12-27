@@ -1,7 +1,7 @@
 # Dependencias fijadas a versión exacta: actualizarlas es un cambio deliberado.
 [project]
 name = "rastro"
-version = "1.0.0"
+version = "1.0.1"
 description = "Vigilante de mercados digitales"
 requires-python = ">=3.12"
 license = "MIT"

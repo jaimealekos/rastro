@@ -1,8 +1,8 @@
 """Escalera de retroceso con memoria ante bloqueos (429, muros anti-bots).
 
 Ver docs/modulos/backoff.md. Funciones puras sobre un estado inmutable: cada
-programa guarda el `BackoffState` donde quiera (su base). Sin red y sin
-dependencias, tampoco internas: el jitter se recalcula aquí a propósito.
+programa guarda el `BackoffState` donde quiera (su base). Sin red; de la
+librería solo usa `clock`: el jitter se recalcula aquí a propósito.
 """
 
 from __future__ import annotations
@@ -11,6 +11,8 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
+
+from .clock import after, elapsed
 
 Rand = Callable[[], float]
 
@@ -97,11 +99,17 @@ def _step_at(policy: BackoffPolicy, level: int) -> timedelta:
 
 
 def _forget(state: BackoffState, policy: BackoffPolicy, now: datetime) -> bool:
-    """Si la memoria venció: el bloqueo cuenta como el primero."""
+    """Si la memoria venció: el bloqueo cuenta como el primero.
+
+    Un `Retry-After` puede alargar el bloqueo más que el escalón: la memoria no
+    empieza a correr hasta que el bloqueo vence.
+    """
     if policy.memory is None or state.last_block_at is None or state.level <= 0:
         return False
-    previous = _step_at(policy, state.level)
-    return now > state.last_block_at + 2 * previous + policy.memory
+    wait = 2 * _step_at(policy, state.level)
+    if state.blocked_until is not None:
+        wait = max(wait, elapsed(state.last_block_at, state.blocked_until))
+    return elapsed(state.last_block_at, now) > wait + policy.memory
 
 
 def register_block(
@@ -126,7 +134,9 @@ def register_block(
     delay = _step_at(policy, level) * (1.0 + policy.jitter_ratio * _draw(rand))
     if min_delay is not None:
         delay = max(delay, min(min_delay, policy.steps[-1]))
-    return BackoffState(level=level, blocked_until=now + delay, last_block_at=now)
+    # Otro bloqueo no acorta el vigente: podía venir de un `Retry-After` largo.
+    delay = max(delay, remaining(state, now))
+    return BackoffState(level=level, blocked_until=after(now, delay), last_block_at=now)
 
 
 def register_success(state: BackoffState, policy: BackoffPolicy) -> BackoffState:
@@ -138,15 +148,15 @@ def register_success(state: BackoffState, policy: BackoffPolicy) -> BackoffState
 
 def is_blocked(state: BackoffState, now: datetime) -> bool:
     """Si el bloqueo sigue vigente en `now` (en el instante exacto, no)."""
-    _check_aware(now)
-    return state.blocked_until is not None and state.blocked_until > now
+    return remaining(state, now) > timedelta(0)
 
 
 def remaining(state: BackoffState, now: datetime) -> timedelta:
     """Lo que queda de bloqueo; cero si no hay o ya venció."""
-    if is_blocked(state, now):
-        return state.blocked_until - now
-    return timedelta(0)
+    _check_aware(now)
+    if state.blocked_until is None:
+        return timedelta(0)
+    return max(timedelta(0), elapsed(now, state.blocked_until))
 
 
 def current_step(state: BackoffState, policy: BackoffPolicy) -> timedelta | None:

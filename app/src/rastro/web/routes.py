@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 from markupsafe import Markup, escape
 
 from rastro import timefmt
-from rastro import REPOSITORY_URL, SINOPSIS_PROGRAMA, __version__
+from rastro import REPOSITORY_URL, __version__
 from rastro.chart import detail_chart
 from rastro.db import (
     SETTING_DEFAULT_REFRESH_HOURS,
@@ -1720,7 +1720,6 @@ def about(request: Request) -> Response:
         return user
     context = _header_context(request, user, "about") | {
         "version": __version__,
-        "synopsis": SINOPSIS_PROGRAMA,
         "repository_url": REPOSITORY_URL,
     }
     return _render(request, "about.html", context)

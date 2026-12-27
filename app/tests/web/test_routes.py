@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from rastro import __version__
+from rastro import DESARROLLO_PROGRAMA, __version__
 from rastro.config import Config
 from rastro.db import DuplicateUser
 from rastro.egress import DIRECT
@@ -448,6 +448,8 @@ def test_acerca_de_exige_sesion_y_se_enlaza_desde_el_menu_y_ajustes(tmp_path: Pa
         assert pagina.status_code == 200
         assert "<h1>Acerca de</h1>" in pagina.text
         assert f"Rastro {__version__}" in pagina.text
+        assert "Milanuncios y Vinted</p>" in pagina.text
+        assert DESARROLLO_PROGRAMA in re.sub(r"</p>\s*<p>", "\n\n", pagina.text)
         assert "Jaime Alekos Miralles" in pagina.text
         assert pagina.text.count('sizes="194px"') == 2
         assert pagina.text.count('sizes="48px"') == 2

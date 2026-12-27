@@ -12,11 +12,11 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776ab">
 </p>
 
-<p align="center"><strong><!-- SINOPSIS_PROGRAMA -->Vigilante de mercados digitales<!-- /SINOPSIS_PROGRAMA --></strong></p>
+<p align="center"><strong><!-- SINOPSIS_PROGRAMA -->Vigilante de mercados digitales: Amazon, PcComponentes, Discogs, Todocolección, Wallapop, eBay.es y otros<!-- /SINOPSIS_PROGRAMA --></strong></p>
 
-<p align="center"><!-- DESARROLLO_PROGRAMA -->Monitorea el precio de un artículo, guarda su histórico y avisa por correo<br>si sube o baja de&nbsp;un&nbsp;umbral. También en subastas, antes&nbsp;del&nbsp;cierre.<br>Guarda búsquedas recurrentes y avisa por correo si&nbsp;hay&nbsp;novedades.<!-- /DESARROLLO_PROGRAMA --></p>
+<p align="center"><!-- DESARROLLO_PROGRAMA -->Monitorea el precio de un artículo, guarda su histórico y manda una alerta<br>si sube o baja de&nbsp;un&nbsp;umbral. También en subastas, antes&nbsp;del&nbsp;cierre.<br><br>Guarda búsquedas recurrentes y manda una alerta si&nbsp;hay&nbsp;novedades.<!-- /DESARROLLO_PROGRAMA --></p>
 
-<p align="center"><a href="https://github.com/jaimealekos/rastro/releases/latest"><strong>Descargar Rastro</strong></a>: se arranca con Docker Compose o con Python y se usa desde&nbsp;el&nbsp;navegador.</p>
+<p align="center"><a href="https://github.com/jaimealekos/rastro/releases/latest"><strong>Descargar Rastro</strong></a>: se arranca con Docker Compose o Python y se usa desde&nbsp;el&nbsp;navegador</p>
 
 ![Novedades: últimos anuncios de todas las búsquedas](docs/screenshots/01-novedades.png)
 

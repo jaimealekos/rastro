@@ -14,7 +14,7 @@ README = (REPO / "README.md").read_text(encoding="utf-8")
 
 def _marked(name: str) -> str:
     text = re.search(rf"<!-- {name} -->([\s\S]*?)<!-- /{name} -->", README).group(1)
-    return text.replace("<br>", " ").replace("&nbsp;", " ")
+    return text.replace("<br><br>", "\n\n").replace("<br>", " ").replace("&nbsp;", " ")
 
 
 @pytest.mark.parametrize("name", ["SINOPSIS_PROGRAMA", "DESARROLLO_PROGRAMA"])
@@ -23,7 +23,8 @@ def test_readme_lleva_los_textos_del_programa(name):
 
 
 def test_largo_de_los_textos():
-    assert len(rastro.SINOPSIS_PROGRAMA) <= 80
+    # La sinopsis cabe en una línea aunque nombre las tiendas.
+    assert len(rastro.SINOPSIS_PROGRAMA) <= 105
     assert len(rastro.DESARROLLO_PROGRAMA) <= 350
 
 

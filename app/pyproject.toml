@@ -2,7 +2,7 @@
 [project]
 name = "rastro"
 version = "1.0.1"
-description = "Vigilante de mercados digitales"
+description = "Vigilante de mercados digitales: Amazon, PcComponentes, Discogs, Todocolección, Wallapop, eBay.es y otros"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["src/rastro/web/static/OFL-Geist.txt"]

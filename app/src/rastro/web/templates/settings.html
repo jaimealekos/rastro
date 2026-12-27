@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block page_id %}settings{% endblock %}
+{% block title %}Ajustes{% endblock %}
+{% block content %}
+<header class="head head--row"><h1>Ajustes</h1><div class="bar"><a class="btn btn--secondary only-narrow" href="/activity">Actividad</a><a class="btn btn--secondary only-narrow" href="/about">Acerca de</a><form method="post" action="/logout"><button class="btn btn--secondary" type="submit">Cerrar sesión</button></form></div></header>
+<div class="body settings">
+
+  <section class="settings__section" aria-labelledby="h-notificaciones">
+    <div class="settings__intro">
+      <h2 id="h-notificaciones">Notificaciones</h2>
+      <p>Enciende las vías por las que quieres enterarte. Puedes usar varias a la vez.</p>
+    </div>
+    <div class="card">
+      <div data-notificaciones="menu" data-api="/notificaciones" data-ejemplo-urgent="una subasta acaba ya" data-ejemplo-normal="cambia un precio" data-ejemplo-info="hay anuncios nuevos"></div>
+      <noscript><p>Para configurar las notificaciones hace falta JavaScript.</p></noscript>
+    </div>
+  </section>
+
+  <section class="settings__section" aria-labelledby="h-checks">
+    <div class="settings__intro"><h2 id="h-checks">Comprobaciones</h2><p>Cada cuánto se lee el precio de los artículos que no tienen un valor propio.</p></div>
+    <div class="card">
+      <form class="stack" method="post" action="/settings/checks">
+        <div class="field">
+          <label class="field__label" for="f-default-refresh">Refresco por defecto</label>
+          <div class="affix"><input class="input input--num" id="f-default-refresh" name="default_refresh_hours" type="number" inputmode="numeric" min="1" max="720" step="1" required value="{{ default_refresh_hours }}" {% if errors.default_refresh_hours %}aria-invalid="true"{% endif %}><span class="affix__unit" aria-hidden="true">h</span></div>
+          <p class="field__hint">Entre 1 y 720 horas. Cada lectura varía ±10 % para no llamar siempre a la misma hora.</p>
+          {% if errors.default_refresh_hours %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.default_refresh_hours }}</p>{% endif %}
+        </div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit" data-loading-label="Guardando…">Guardar</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="settings__section" aria-labelledby="h-ebay">
+    <div class="settings__intro"><h2 id="h-ebay">eBay</h2><p>Credenciales de la API oficial para buscar en eBay.es. Se piden en <a href="https://developer.ebay.com" target="_blank" rel="noopener noreferrer">developer.ebay.com</a>.</p></div>
+    <div class="card">
+      <div class="card__head"><span class="eyebrow">Estado</span>
+        {% if ebay_configured %}<span class="badge badge--ok"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg>Configurado</span>{% else %}<span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Sin configurar</span>{% endif %}
+      </div>
+      <form class="stack" method="post" action="/settings/ebay">
+        <div class="field">
+          <label class="field__label" for="f-ebay-app">App ID</label>
+          <input class="input" id="f-ebay-app" name="ebay_app_id" type="text" autocomplete="off" spellcheck="false" value="{{ ebay_app_id }}">
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-ebay-cert">Cert ID</label>
+          <div class="affix affix--password">
+            <input class="input" id="f-ebay-cert" name="ebay_cert_id" type="password" autocomplete="new-password" spellcheck="false" placeholder="{{ 'Guardado · escribe para sustituirlo' if ebay_configured else 'Cert ID' }}" value="">
+            <button class="affix__toggle js-only" type="button" aria-pressed="false" aria-controls="f-ebay-cert">Mostrar</button>
+          </div>
+          <p class="field__status">Nunca se muestra. Déjalo vacío para conservar el actual.</p>
+        </div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit" data-loading-label="Guardando…">Guardar</button></div>
+      </form>
+      {% if ebay_deletion_endpoint %}
+      <div class="stack">
+        <div class="field">
+          <label class="field__label" for="f-ebay-deletion-endpoint">Dirección de avisos</label>
+          <input class="input" id="f-ebay-deletion-endpoint" type="text" readonly value="{{ ebay_deletion_endpoint }}">
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-ebay-deletion-token">Token de verificación</label>
+          <input class="input" id="f-ebay-deletion-token" type="text" readonly value="{{ ebay_deletion_token }}">
+          <p class="field__status">Cópialos en developer.ebay.com, Application Keys, Notifications.</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="settings__section" aria-labelledby="h-discogs">
+    <div class="settings__intro"><h2 id="h-discogs">Discogs</h2><p>Token personal de la API oficial para leer precios en Discogs. Se genera en <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener noreferrer">discogs.com/settings/developers</a>.</p></div>
+    <div class="card">
+      <div class="card__head"><span class="eyebrow">Estado</span>
+        {% if discogs_configured %}<span class="badge badge--ok"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg>Configurado</span>{% else %}<span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Sin configurar</span>{% endif %}
+      </div>
+      <form class="stack" method="post" action="/settings/discogs">
+        <div class="field">
+          <label class="field__label" for="f-discogs-token">Token personal</label>
+          <div class="affix affix--password">
+            <input class="input" id="f-discogs-token" name="discogs_token" type="password" autocomplete="new-password" spellcheck="false" placeholder="{{ 'Guardado · escribe para sustituirlo' if discogs_configured else 'Token' }}" value="">
+            <button class="affix__toggle js-only" type="button" aria-pressed="false" aria-controls="f-discogs-token">Mostrar</button>
+          </div>
+          <p class="field__status">Nunca se muestra. Déjalo vacío para conservar el actual.</p>
+        </div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit" data-loading-label="Guardando…">Guardar</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="settings__section" aria-labelledby="h-tunnel">
+    <div class="settings__intro">
+      <h2 id="h-tunnel">Túnel SSH</h2>
+      <p>Reparte las peticiones entre tu conexión y la de otro servidor tuyo, para que cada tienda vea menos visitas de la misma dirección. Opcional: sin él, todo sale por tu conexión.</p>
+    </div>
+    <div class="card tunnel">
+      <div class="card__head"><span class="eyebrow">Estado</span>
+        {% if tunnel_status.kind == 'connected' %}<span class="badge badge--ok"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg>Conectado</span>
+        {% elif tunnel_status.kind == 'connecting' %}<span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-clock"/></svg>Conectando…</span>
+        {% elif tunnel_status.kind == 'untrusted' %}<span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Falta aceptar la huella</span>
+        {% elif tunnel_status.kind == 'error' %}<span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Sin conexión</span>
+        {% else %}<span class="badge badge--neutral">Desactivado</span>{% endif %}
+      </div>
+      {% if tunnel_status.kind == 'error' %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ tunnel_status.detail }}</p>{% endif %}
+      <form class="stack" method="post" action="/settings/tunnel/key">
+        <div class="field">
+          <label class="field__label" for="f-tunnel-key">Clave pública</label>
+          <input class="input" id="f-tunnel-key" type="text" readonly spellcheck="false" value="{{ tunnel_authorized_key }}">
+          <p class="field__hint">Añade esta línea a ~/.ssh/authorized_keys del usuario en el servidor. Solo permite reenviar conexiones: no da acceso a una consola. Si creas otra clave, tendrás que cambiarla también allí.</p>
+        </div>
+        <div class="form-actions"><button class="btn btn--secondary" type="submit" data-loading-label="Creando…">Crear otra clave</button></div>
+      </form>
+      <form class="stack" method="post" action="/settings/tunnel">
+        <div class="field">
+          <label class="field__label" for="f-tunnel-host">Servidor</label>
+          <input class="input" id="f-tunnel-host" name="tunnel_host" type="text" autocomplete="off" spellcheck="false" placeholder="servidor.example.com" value="{{ tunnel_host }}" {% if errors.tunnel_host %}aria-invalid="true"{% endif %}>
+          {% if errors.tunnel_host %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.tunnel_host }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-tunnel-port">Puerto</label>
+          <div class="affix"><input class="input input--num" id="f-tunnel-port" name="tunnel_port" type="number" inputmode="numeric" min="1" max="65535" step="1" placeholder="22" value="{{ tunnel_port }}" {% if errors.tunnel_port %}aria-invalid="true"{% endif %}><span class="affix__unit" aria-hidden="true">TCP</span></div>
+          {% if errors.tunnel_port %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.tunnel_port }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-tunnel-user">Usuario</label>
+          <input class="input" id="f-tunnel-user" name="tunnel_user" type="text" autocomplete="off" spellcheck="false" value="{{ tunnel_user }}" {% if errors.tunnel_user %}aria-invalid="true"{% endif %}>
+          {% if errors.tunnel_user %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.tunnel_user }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-tunnel-name">Nombre</label>
+          <input class="input" id="f-tunnel-name" name="tunnel_name" type="text" autocomplete="off" spellcheck="false" value="{{ tunnel_name }}" {% if errors.tunnel_name %}aria-invalid="true"{% endif %}>
+          <p class="field__hint">Así aparece en Actividad</p>
+          {% if errors.tunnel_name %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.tunnel_name }}</p>{% endif %}
+        </div>
+        <label class="choice"><input type="checkbox" name="tunnel_enabled" value="1" {% if tunnel_enabled %}checked{% endif %}> Usar el túnel</label>
+        <div class="form-actions"><button class="btn btn--primary" type="submit" data-loading-label="Guardando…">Guardar</button></div>
+      </form>
+      {% if tunnel_pending %}
+      <form class="stack" method="post" action="/settings/tunnel/trust">
+        <fieldset class="fieldset">
+          <legend class="fieldset__legend">Huella del servidor</legend>
+          {% for kind, value in tunnel_pending %}
+          <p><strong>{{ kind }}</strong> <code>{{ value }}</code></p>
+          {% endfor %}
+        </fieldset>
+        <p class="field__hint">Comprueba que coincide con la de tu servidor (en él: <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>)</p>
+        <input type="hidden" name="pending" value="{{ tunnel_pending_text }}">
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Aceptar la huella y conectar</button></div>
+      </form>
+      {% elif tunnel_has_known %}
+      <div class="stack">
+        <div class="field">
+          <span class="field__label">Huella aceptada</span>
+          {% for kind, value in tunnel_known %}
+          <p><strong>{{ kind }}</strong> <code>{{ value }}</code></p>
+          {% endfor %}
+        </div>
+      </div>
+      <form class="card__foot" method="post" action="/settings/tunnel/scan">
+        <p>Si cambias de servidor o dudas de la huella, vuelve a leerla.</p>
+        <button class="btn btn--secondary" type="submit" data-loading-label="Leyendo…">Volver a leer la huella</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="settings__section" aria-labelledby="h-blocked">
+    <div class="settings__intro"><h2 id="h-blocked">Vendedores bloqueados</h2><p>Sus anuncios no aparecen en los resultados de las búsquedas.</p></div>
+    <div class="card">
+      {% if blocked_sellers %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Tienda</th><th>Vendedor</th><th>Ámbito</th><th><span class="vh">Acciones</span></th></tr></thead>
+          <tbody>
+            {% for blocked in blocked_sellers %}
+            <tr>
+              <td>{{ blocked.store_name }}</td>
+              <td>{{ blocked.seller }}</td>
+              <td class="muted">{{ blocked.scope }}</td>
+              <td>
+                <form method="post" action="/settings/blocked-sellers/{{ blocked.id }}/delete">
+                  <button class="btn btn--ghost btn--icon" type="submit" aria-label="Quitar el bloqueo de {{ blocked.seller }}"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="card__lead">No hay vendedores bloqueados.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="settings__section" aria-labelledby="h-portal-pass">
+    <div class="settings__intro"><h2 id="h-portal-pass">Contraseña del portal</h2><p>La que usas para entrar aquí. Al cambiarla se cierran todas las sesiones abiertas, también esta: tendrás que volver a entrar con la nueva.</p></div>
+    <div class="card">
+      <form class="stack" method="post" action="/settings/password">
+        <input type="text" name="username" autocomplete="username" value="{{ user_name }}" hidden>
+        <div class="field">
+          <label class="field__label" for="f-current-pass">Contraseña actual</label>
+          <div class="affix affix--password">
+            <input class="input" id="f-current-pass" name="current_password" type="password" autocomplete="current-password" required {% if errors.current_password %}aria-invalid="true"{% endif %}>
+            <button class="affix__toggle js-only" type="button" aria-pressed="false" aria-controls="f-current-pass">Mostrar</button>
+          </div>
+          {% if errors.current_password %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.current_password }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-new-pass">Nueva contraseña</label>
+          <div class="affix affix--password">
+            <input class="input" id="f-new-pass" name="new_password" type="password" autocomplete="new-password" minlength="8" required {% if errors.new_password %}aria-invalid="true"{% endif %}>
+            <button class="affix__toggle js-only" type="button" aria-pressed="false" aria-controls="f-new-pass">Mostrar</button>
+          </div>
+          <p class="field__hint">Mínimo 8 caracteres.</p>
+          {% if errors.new_password %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.new_password }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-new-pass-repeat">Repetir nueva contraseña</label>
+          <div class="affix affix--password">
+            <input class="input" id="f-new-pass-repeat" name="new_password_repeat" type="password" autocomplete="new-password" minlength="8" data-match="f-new-pass" required {% if errors.new_password_repeat %}aria-invalid="true"{% endif %}>
+            <button class="affix__toggle js-only" type="button" aria-pressed="false" aria-controls="f-new-pass-repeat">Mostrar</button>
+          </div>
+          {% if errors.new_password_repeat %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.new_password_repeat }}</p>{% endif %}
+        </div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit" data-loading-label="Guardando…">Cambiar contraseña</button></div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

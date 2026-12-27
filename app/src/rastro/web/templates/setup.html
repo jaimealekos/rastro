@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block page_id %}auth{% endblock %}
+{% block main_class %}auth{% endblock %}
+{% block title %}Crear usuario{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+  <div class="auth__card card">
+    <p class="auth__brand">{% include "_brand.html" %}</p>
+    <h1>Crear usuario</h1>
+    <p class="auth__lead">Es la primera visita: crea la cuenta con la que entrarás a este portal. Solo habrá un usuario.</p>
+    {% include "_flashes.html" %}
+    <form class="stack" method="post" action="/setup">
+      <div class="field">
+        <label class="field__label" for="f-username">Usuario</label>
+        <input class="input" id="f-username" name="username" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" value="{{ form.username or '' }}" {% if errors.username %}aria-invalid="true" autofocus{% endif %}>
+        <p class="field__hint">Letras, números, punto o guion.</p>
+        {% if errors.username %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.username }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label class="field__label" for="f-password">Contraseña</label>
+        <div class="affix affix--password">
+          <input class="input" id="f-password" name="password" type="password" required autocomplete="new-password" minlength="8" {% if errors.password %}aria-invalid="true" autofocus{% endif %}>
+          <button class="affix__toggle js-only" type="button" aria-pressed="false" aria-controls="f-password">Mostrar</button>
+        </div>
+        <p class="field__hint">Mínimo 8 caracteres.</p>
+        {% if errors.password %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.password }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label class="field__label" for="f-password-repeat">Repetir contraseña</label>
+        <div class="affix affix--password">
+          <input class="input" id="f-password-repeat" name="password_repeat" type="password" required autocomplete="new-password" minlength="8" data-match="f-password" {% if errors.password_repeat %}aria-invalid="true" autofocus{% endif %}>
+          <button class="affix__toggle js-only" type="button" aria-pressed="false" aria-controls="f-password-repeat">Mostrar</button>
+        </div>
+        {% if errors.password_repeat %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.password_repeat }}</p>{% endif %}
+      </div>
+      <button class="btn btn--primary btn--block" type="submit" data-loading-label="Creando…">Crear usuario y entrar</button>
+    </form>
+  </div>
+{% endblock %}

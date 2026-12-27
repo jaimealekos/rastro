@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_icon_error.html" import error %}
+{% block page_id %}prices{% endblock %}
+{% block app_class %}{% if not detail %}solo{% endif %}{% endblock %}
+{% block title %}{% if pane_open and detail %}{{ detail.display_name|truncate(60, true, '…') }}{% else %}Precios{% endif %}{% endblock %}
+{% block content %}
+<header class="head">
+  <h1>Precios</h1>
+  {% if items %}<p>{{ items|length }} {{ 'artículo' if items|length == 1 else 'artículos' }}{% if sidebar.items_fired %}, <span class="hit">{{ sidebar.items_fired }} con aviso</span>{% endif %}</p>{% endif %}
+  <form class="additem" method="post" action="/items">
+    <label class="vh" for="f-url">Pegar enlace de producto</label>
+    <input class="input" id="f-url" name="url" type="text" inputmode="url" required autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-keyshortcuts="/"
+           placeholder="Pega el enlace de un producto" value="{{ form.url or '' }}" {% if errors.url %}aria-invalid="true" aria-describedby="f-url-error" autofocus{% endif %}>
+    <label class="vh" for="f-new-alias">Alias (opcional)</label>
+    <input class="input" id="f-new-alias" name="alias" type="text" maxlength="80" autocomplete="off" enterkeyhint="go" placeholder="Alias (opcional)" value="{{ form.alias or '' }}" {% if errors.alias %}aria-invalid="true" aria-describedby="f-new-alias-error"{% endif %}>
+    <button class="btn btn--primary" type="submit" data-loading-label="Añadiendo…">Añadir</button>
+  </form>
+  {{ error(errors.url, 'f-url-error') }}{{ error(errors.alias, 'f-new-alias-error') }}
+</header>
+{% if needs_notifications %}
+<div class="notice notice--warn"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+  <p class="notice__text">Las alertas no te llegarán. <a href="/settings#h-notificaciones">Activa las notificaciones en Ajustes</a></p></div>
+{% endif %}
+{% for store in stores_with_items %}
+<section aria-labelledby="store-{{ store.id }}">
+  <div class="day"><h2 id="store-{{ store.id }}">{{ store.name }}</h2>
+    {% if store.paused %}<span class="badge badge--warn">{{ store.blocked_text }}</span>{% endif %}
+    {% if store.error %}<span class="badge badge--danger">Error</span>{% endif %}
+    <span class="quick__status" role="status" aria-live="polite" data-reorder-status></span></div>
+  <ul class="rows rows--sortable" role="list" data-reorder-url="/items/reorder" data-reorder-key="store_id" data-reorder-store="{{ store.id }}">{% for row in store.rows %}{% include "_item_row.html" %}{% endfor %}</ul>
+</section>
+{% endfor %}
+{% if not items %}
+<section class="empty" aria-labelledby="empty-title">
+  <h2 id="empty-title">Aún no sigues ningún artículo</h2>
+  <p>Copia el enlace completo de un producto o anuncio y pégalo arriba. Valen Amazon.es, PcComponentes, MediaMarkt, El Corte Inglés, Casa del Libro, Back Market, todocoleccion, Wallapop, eBay.es, IberLibro, Catawiki, Delcampe, MA-Shops, Milanuncios, Vinted y Discogs. Rastro lee el precio ahora y después cada {{ default_refresh_hours }} h.</p>
+  {% if not notifications_active %}<p>Para recibir alertas, <a href="/settings#h-notificaciones">activa las notificaciones en Ajustes</a>.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
+{% block pane %}{% if detail %}<aside class="pane" id="pane" aria-label="Artículo" tabindex="-1">{% with d = detail %}{% include "_item_pane.html" %}{% endwith %}</aside>{% endif %}{% endblock %}

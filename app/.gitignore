@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+data/
+*.db
+*.sqlite3
+config.local.yaml
+.env
+/config.toml
+/tunnel/
+/tmp/
+# Propio de cada máquina
+compose.override.yaml

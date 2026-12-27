@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block page_id %}searches{% endblock %}
+{% block title %}Búsquedas{% endblock %}
+{% block content %}
+<header class="head"><h1>Búsquedas</h1><p>Orden, repetidos y refresco de cada una.</p><div class="bar"><a class="btn btn--primary" href="/searches/new">Nueva búsqueda</a></div></header>
+
+<div class="body">
+{% for store in sources_with_searches %}
+<section class="store" aria-labelledby="search-store-{{ store.id }}">
+  <header class="store__head">
+    <h2 id="search-store-{{ store.id }}">{{ store.name }}</h2>
+    <span class="store__count num">{{ store.rows|length }}</span>
+    {% if store.paused %}<span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-pause"/></svg>{{ store.blocked_text }}</span>{% endif %}
+    {% if store.error %}<span class="badge badge--danger"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Error</span>{% endif %}
+    <div class="quick quick--head" data-quick-url="/searches/quick-source" data-quick-source="{{ store.id }}">
+      <label class="quick__item"><input type="checkbox" data-quick="source_suppress_relists" {% if store.all_suppress_relists %}checked{% endif %} aria-label="Omitir repetidos en todas las búsquedas de {{ store.name }}"> Omitir repetidos en todas</label>
+      <span class="quick__status" role="status" aria-live="polite"></span>
+    </div>
+    <span class="quick__status" role="status" aria-live="polite" data-reorder-status></span>
+  </header>
+  <div class="card card--flush"><ul class="searches" role="list" data-reorder-url="/searches/reorder" data-reorder-key="source_id" data-reorder-store="{{ store.id }}">{% for row in store.rows %}{% include "_search_row.html" %}{% endfor %}</ul></div>
+</section>
+{% endfor %}
+
+{% if not sources_with_searches %}
+<section class="empty" aria-labelledby="empty-title">
+  <h2 id="empty-title">Todavía no vigilas ninguna búsqueda</h2>
+  <p>Escribe qué buscas en una tienda y Rastro te avisará de los anuncios nuevos.</p>
+</section>
+{% endif %}
+</div>
+{% endblock %}

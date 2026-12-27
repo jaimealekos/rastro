@@ -1,0 +1,1 @@
+{% macro photo(url, classes='', large=none, zoom=false) %}{% if url %}<img class="{{ classes }}" src="{{ url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-photo{% if zoom %} data-zoom{% if large %} data-large="{{ large }}"{% endif %}{% endif %}>{% else %}<span class="nophoto {{ classes }}">Sin foto</span>{% endif %}{% endmacro %}

@@ -1,0 +1,5 @@
+# Configuración de Rastro para Docker Compose. Todo lo que no esté aquí queda por defecto:
+# las opciones, explicadas, en config.example.toml.
+
+# Avisos de eBay de cuentas borradas: solo si usas eBay (README, «Tiendas soportadas»).
+# ebay_deletion_endpoint = "https://tu-dominio.example/rastro/ebay"

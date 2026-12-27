@@ -1,0 +1,23 @@
+{% from "_photo.html" import photo %}
+<a class="btn btn--secondary back" href="{{ ad.close_url }}" data-close-pane><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Volver a la lista</a>
+{{ photo(ad.image_url, 'pane__photo', large=ad.large_image_url, zoom=true) }}
+<h1 class="pane__title">{{ ad.title }}</h1>
+<p class="hero">{{ ad.price_text }}</p>
+<p class="where">{{ ad.store_name }}, búsqueda <a href="/searches/{{ ad.search_id }}">{{ ad.search_text }}</a>. Encontrado <time datetime="{{ ad.found_iso }}" title="{{ ad.found_title }}">{{ ad.found_relative }}</time>.{% if ad.notes %} {{ ad.notes|join('. ') }}.{% endif %}{% if ad.seller %} Vendedor: {{ ad.seller }}.{% endif %}</p>
+<div class="bar">
+  <a class="btn btn--primary" href="{{ ad.url|safe_url }}" target="_blank" rel="noopener noreferrer">Abrir en {{ ad.store_name }}</a>
+  <form method="post" action="/searches/{{ ad.search_id }}/results/{{ ad.id }}/watch"><input type="hidden" name="back" value="{{ ad.back }}"><button class="btn btn--secondary" type="submit" data-loading-label="Leyendo…">Vigilar precio</button></form>
+  {% if ad.seller %}
+  <details class="confirm">
+    <summary class="btn btn--ghost">Bloquear vendedor</summary>
+    <div class="confirm__panel" role="group" aria-labelledby="block-title">
+      <p id="block-title">Dejar de ver los anuncios de «{{ ad.seller }}»:</p>
+      <form class="stack" method="post" action="/searches/{{ ad.search_id }}/results/{{ ad.id }}/block-seller">
+        <input type="hidden" name="back" value="{{ ad.back }}">
+        <button class="btn btn--danger btn--block" type="submit" name="scope" value="search">En esta búsqueda</button>
+        <button class="btn btn--danger-quiet btn--block" type="submit" name="scope" value="store">En toda la tienda</button>
+      </form>
+    </div>
+  </details>
+  {% endif %}
+</div>

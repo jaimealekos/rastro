@@ -1,0 +1,95 @@
+{% from "_icon_error.html" import error %}
+{% from "_photo.html" import photo %}
+<a class="btn btn--secondary back" href="/prices"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Volver a la lista</a>
+<header class="itemtop">
+  {{ photo(d.image_url, 'itemtop__photo', large=d.large_image_url, zoom=true) }}
+  <div>
+    <h1 class="pane__title">{{ d.display_name }}</h1>
+    {% if d.item.alias %}<p class="itemtop__name">{{ d.item.title }}</p>{% endif %}
+    <p class="hero">{{ d.price_text }}</p>
+    <p class="where">{% if d.total %}<span class="delta delta--{{ d.delta.kind }}">{% if d.delta.icon %}<svg class="icon icon--xs" aria-hidden="true"><use href="#{{ d.delta.icon }}"/></svg>{% endif %}{{ d.delta.text }}<span class="vh"> respecto a la lectura anterior</span></span>{% else %}Sin lecturas todavía{% endif %}
+      {% if d.checked_iso %}· leído <time datetime="{{ d.checked_iso }}" title="{{ d.checked_title }}">{{ d.checked_relative }}</time>{% endif %} · próxima <time datetime="{{ d.next_check_iso }}" title="{{ d.next_check_title }}">{{ d.next_check_relative }}</time></p>
+  </div>
+</header>
+{% if d.item.last_error %}
+<div class="notice notice--error"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p class="notice__text"><strong>La última comprobación falló.</strong> {{ d.item.last_error }}</p></div>
+{% endif %}
+<div class="bar">
+  <a class="btn btn--primary" href="{{ d.item.url|safe_url }}" target="_blank" rel="noopener noreferrer">Abrir en {{ d.store.name }}</a>
+  <form method="post" action="/items/{{ d.item.id }}/check"><button class="btn btn--secondary" type="submit" data-loading-label="Comprobando…" {% if d.paused %}disabled aria-describedby="why-paused"{% endif %}>Comprobar ahora</button></form>
+  <details class="confirm">
+    <summary class="btn btn--danger-quiet"><span class="confirm__closed">Borrar</span><span class="confirm__opened">Cancelar</span></summary>
+    <div class="confirm__panel" role="group" aria-labelledby="confirm-text">
+      <p id="confirm-text">¿Borrar «{{ d.display_name|truncate(60, true, '…') }}»? Se eliminarán también sus {{ d.stats.count }} lecturas. No se puede deshacer.</p>
+      <form method="post" action="/items/{{ d.item.id }}/delete"><button class="btn btn--danger btn--block" type="submit" data-loading-label="Borrando…">Sí, borrar</button></form>
+    </div>
+  </details>
+</div>
+{% if d.paused %}<p class="where" id="why-paused">{{ d.blocked_text }}</p>{% endif %}
+<dl class="facts">
+  <div><dt>Mínimo</dt><dd>{{ d.min_text }}</dd><dd class="facts__when">{{ d.min_at_text }}</dd></div>
+  <div><dt>Media</dt><dd>{{ d.avg_text }}</dd><dd class="facts__when">{{ d.stats.count }} lecturas</dd></div>
+  <div><dt>Máximo</dt><dd>{{ d.max_text }}</dd><dd class="facts__when">{{ d.max_at_text }}</dd></div>
+</dl>
+<section aria-labelledby="h-chart">
+  <h2 id="h-chart">Histórico</h2>
+  {{ d.chart }}
+</section>
+<section aria-labelledby="h-item-settings">
+  <h2 id="h-item-settings">Avisos y ajustes</h2>
+  <form class="stack" method="post" action="/items/{{ d.item.id }}/settings">
+    <div class="pair">
+      <div class="field">
+        <label class="field__label" for="f-below">Avisar si baja de</label>
+        <div class="affix"><input class="input" id="f-below" name="alert_below" type="text" inputmode="decimal" pattern="[0-9]{1,6}([.,][0-9]{1,2})?" placeholder="Sin aviso" value="{{ d.form.alert_below }}" {% if d.errors.alert_below %}aria-invalid="true"{% endif %}><span class="affix__unit" aria-hidden="true">€</span></div>
+        {{ error(d.errors.alert_below) }}
+        {% if d.item.alert_below_fired %}<p class="field__hint">Ya ha avisado. Volverá a hacerlo cuando el precio suba del umbral y baje otra vez.</p>{% endif %}
+      </div>
+      <div class="field">
+        <label class="field__label" for="f-above">Avisar si sube de</label>
+        <div class="affix"><input class="input" id="f-above" name="alert_above" type="text" inputmode="decimal" pattern="[0-9]{1,6}([.,][0-9]{1,2})?" placeholder="Sin aviso" value="{{ d.form.alert_above }}" {% if d.errors.alert_above %}aria-invalid="true"{% endif %}><span class="affix__unit" aria-hidden="true">€</span></div>
+        {{ error(d.errors.alert_above) }}
+        {% if d.item.alert_above_fired %}<p class="field__hint">Ya ha avisado. Volverá a hacerlo cuando el precio baje del umbral y suba otra vez.</p>{% endif %}
+      </div>
+    </div>
+    <label class="choice"><input type="checkbox" name="alert_any_change" value="1" {% if d.form.alert_any_change %}checked{% endif %}> Avisar ante cualquier cambio de precio</label>
+    {% if not notifications_active %}<p class="field__hint"><a href="/settings#h-notificaciones">Activa las notificaciones</a> para recibir los avisos.</p>{% endif %}
+    <div class="pair">
+      <div class="field">
+        <label class="field__label" for="f-alias">Alias</label>
+        <input class="input" id="f-alias" name="alias" type="text" maxlength="80" autocomplete="off" placeholder="Sin alias" value="{{ d.form.alias }}" {% if d.errors.alias %}aria-invalid="true" autofocus{% endif %}>
+        <p class="field__hint">Vacío: se usa el nombre de la tienda.</p>
+        {{ error(d.errors.alias) }}
+      </div>
+      <div class="field">
+        <label class="field__label" for="f-refresh">Comprobar cada</label>
+        <div class="affix"><input class="input" id="f-refresh" name="refresh_hours" type="number" inputmode="numeric" min="1" max="720" step="1" placeholder="{{ default_refresh_hours }}" value="{{ d.form.refresh_hours }}" {% if d.errors.refresh_hours %}aria-invalid="true"{% endif %}><span class="affix__unit" aria-hidden="true">h</span></div>
+        <p class="field__hint">Vacío: cada {{ default_refresh_hours }} h.</p>
+        {{ error(d.errors.refresh_hours) }}
+      </div>
+    </div>
+    <div class="form-actions"><button class="btn btn--primary" type="submit" data-loading-label="Guardando…">Guardar</button></div>
+  </form>
+</section>
+<section class="readings" aria-labelledby="h-readings">
+  <h2 id="h-readings">Lecturas</h2>
+  {% if d.total %}
+  <div class="table-wrap table-wrap--tall" tabindex="0" role="region" aria-labelledby="h-readings">
+    <table class="table">
+      <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Precio</th><th scope="col" class="num">Cambio</th></tr></thead>
+      <tbody>
+        {% for row in d.readings %}
+        <tr>
+          <td><time datetime="{{ row.date_iso }}" title="{{ row.date_title }}">{{ row.date_text }}</time></td>
+          <td class="num">{% if row.reading.available %}{{ row.price }}{% else %}<span class="muted">Sin stock</span>{% endif %}</td>
+          <td class="num"><span class="delta delta--{{ row.delta.kind }}">{% if row.delta.icon %}<svg class="icon icon--xs" aria-hidden="true"><use href="#{{ row.delta.icon }}"/></svg>{% endif %}{{ row.delta.text }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if d.total > d.shown %}<p class="readings__more"><a href="/items/{{ d.item.id }}?lecturas=todas#h-readings">Ver las {{ d.total }} lecturas</a></p>{% endif %}
+  {% else %}
+  <p class="muted">Aún no hay lecturas.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,13 @@
+{% from "_photo.html" import photo %}
+<li class="sortable" data-id="{{ row.item.id }}" data-state="{{ row.state }}" data-alert="{{ row.alert_state }}">
+  <button type="button" class="grip js-only" aria-label="Mover «{{ row.display_name }}»" aria-describedby="grip-help"><svg class="icon" aria-hidden="true"><use href="#i-grip"/></svg></button>
+  <a class="row" href="/items/{{ row.item.id }}"{% if current_item_id == row.item.id %} aria-current="true"{% endif %}>
+    {{ photo(row.image_url, 'row__photo row__photo--product') }}
+    <span class="row__text"><span class="row__title">{{ row.display_name }}</span>
+      <span class="row__meta">{% if row.state == 'error' %}<span class="badge badge--danger">Error</span>
+        {% elif row.state == 'paused' %}<span class="badge badge--warn">Tienda en pausa</span>
+        {% elif row.state == 'nostock' %}<span class="badge badge--neutral">Sin stock</span>
+        {% elif row.state == 'pending' %}<span class="badge badge--neutral">Pendiente</span>{% endif %}
+        {% if row.hit_text %}<span class="hit">{{ row.hit_text }}</span>{% elif row.alert_text %}<span aria-hidden="true">Aviso {{ row.alert_text }}</span><span class="vh">{{ row.alert_vh }}</span>{% else %}Sin aviso{% endif %}</span></span>
+    <span class="row__price">{{ row.price_text }}<span class="delta delta--{{ row.delta.kind }}">{% if row.delta.icon %}<svg class="icon icon--xs" aria-hidden="true"><use href="#{{ row.delta.icon }}"/></svg>{% endif %}{{ row.delta.text }}<span class="vh"> respecto a la lectura anterior</span></span></span></a>
+</li>

@@ -1,0 +1,48 @@
+# Dependencias fijadas a versión exacta: actualizarlas es un cambio deliberado.
+[project]
+name = "rastro"
+version = "1.0.0"
+description = "Vigilante de mercados digitales"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["src/rastro/web/static/OFL-Geist.txt"]
+dependencies = [
+    "argon2-cffi==25.1.0",
+    "cryptography==51.0.1",
+    "curl_cffi==0.16.3",
+    "fastapi==0.142.1",
+    "itsdangerous==2.2.0",
+    "jinja2==3.1.6",
+    "python-multipart==0.0.32",
+    "segno==1.6.6",
+    "selectolax==0.4.13",
+    "tzdata==2026.3",
+    "uvicorn[standard]==0.54.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx==0.28.1",
+    "pytest==9.1.1",
+]
+
+[project.scripts]
+rastro = "rastro.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rastro = [
+    "web/templates/*.html",
+    "web/static/*",
+    "_vendor/notificaciones/web/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

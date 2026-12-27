@@ -1,0 +1,34 @@
+<li class="search" data-id="{{ row.search.id }}" data-state="{{ row.state }}">
+  <button type="button" class="grip js-only" aria-label="Mover «{{ row.search.query_text }}»" aria-describedby="grip-help">
+    <svg class="icon" aria-hidden="true"><use href="#i-grip"/></svg>
+  </button>
+  <div>
+    <h3 class="search__title"><a class="search__link" href="/searches/{{ row.search.id }}">{{ row.search.query_text }}</a></h3>
+    <p class="search__meta">
+      {% if row.filters %}<span class="search__filters">{{ row.filters }}</span>{% endif %}
+      {% if row.unseen > 0 %}<span class="badge badge--accent" aria-label="{{ row.unseen }} sin ver">{{ row.unseen }} sin ver</span>{% endif %}
+      {% if row.state == 'ok' %}
+      <span class="search__checked"><span class="dot" aria-hidden="true"></span><time class="num" datetime="{{ row.checked_iso }}" title="{{ row.checked_title }}">{{ row.checked_relative }}</time></span>
+      {% elif row.state == 'pending' %}
+      <span class="badge badge--neutral"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-clock"/></svg>Punto de partida pendiente</span>
+      {% elif row.state == 'paused' %}
+      <span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-pause"/></svg>Tienda en pausa</span>
+      {% elif row.state == 'error' %}
+      <span class="badge badge--danger"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Error: {{ row.search.last_error }}</span>
+      {% elif row.state == 'off' %}
+      <span class="badge badge--neutral"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-pause"/></svg>Inactiva</span>
+      {% elif row.state == 'unconfigured' %}
+      <span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Sin configurar</span>
+      {% endif %}
+      <span class="search__next">Próxima <time class="num" datetime="{{ row.next_iso }}" title="{{ row.next_title }}">{{ row.next_relative }}</time></span>
+      <a class="search__edit" href="/searches/{{ row.search.id }}?edit=1" aria-label="Editar {{ row.search.query_text }}">Editar</a>
+    </p>
+    <div class="quick" data-quick-url="/searches/{{ row.search.id }}/quick">
+      <label class="quick__item"><input type="checkbox" data-quick="suppress_relists" {% if row.search.suppress_relists %}checked{% endif %} aria-label="Omitir repetidos en {{ row.search.query_text }}"> Omitir repetidos</label>
+      <label class="quick__item"><input type="checkbox" data-quick="active" {% if row.search.active %}checked{% endif %} aria-label="Activa: {{ row.search.query_text }}"> Activa</label>
+      <label class="quick__item" for="q-refresh-{{ row.search.id }}">Refresco
+        <input class="input input--num quick__num" id="q-refresh-{{ row.search.id }}" type="number" inputmode="numeric" data-quick="refresh_hours" min="{{ min_search_refresh }}" max="{{ max_search_refresh }}" step="1" placeholder="{{ default_search_refresh }}" value="{{ row.search.refresh_hours if row.search.refresh_hours is not none else '' }}" aria-label="Refresco en horas de {{ row.search.query_text }}"> h</label>
+      <span class="quick__status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</li>

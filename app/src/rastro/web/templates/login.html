@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block page_id %}auth{% endblock %}
+{% block main_class %}auth{% endblock %}
+{% block title %}Entrar{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+  <div class="auth__card card">
+    <p class="auth__brand">{% include "_brand.html" %}</p>
+    <h1>Entrar</h1>
+    {% include "_flashes.html" %}
+    <form class="stack" method="post" action="/login">
+      <div class="field">
+        <label class="field__label" for="f-username">Usuario</label>
+        <input class="input" id="f-username" name="username" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ form.username or '' }}" {% if errors.username %}aria-invalid="true"{% endif %} {% if errors.username or not form.username %}autofocus{% endif %}>
+        {% if errors.username %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.username }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label class="field__label" for="f-password">Contraseña</label>
+        <div class="affix affix--password">
+          <input class="input" id="f-password" name="password" type="password" required autocomplete="current-password" {% if errors.password %}aria-invalid="true"{% endif %} {% if form.username and not errors.username and not errors.password %}autofocus{% endif %}>
+          <button class="affix__toggle js-only" type="button" aria-pressed="false" aria-controls="f-password">Mostrar</button>
+        </div>
+        {% if errors.password %}<p class="field__error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ errors.password }}</p>{% endif %}
+      </div>
+      <button class="btn btn--primary btn--block" type="submit" data-loading-label="Entrando…">Entrar</button>
+    </form>
+    <p class="auth__foot">La sesión dura 30 días en este navegador.</p>
+  </div>
+{% endblock %}

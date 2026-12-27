@@ -1,0 +1,18 @@
+# docker compose up -d --build
+# Configuración: deploy/config.toml. El túnel SSH de salida se configura en el portal, en Ajustes.
+# Lo propio de una máquina va en compose.override.yaml, que Compose lee solo y git no sigue.
+name: rastro
+services:
+  rastro:
+    build: .
+    image: rastro:latest
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s   # deja terminar el aviso que se esté enviando
+    ports:
+      - "8079:8079"      # toda la red local; "127.0.0.1:8079:8079" para abrirlo solo desde esta máquina
+    environment:
+      RASTRO_CONFIG: /srv/app/deploy/config.toml
+    volumes:
+      - ./data:/srv/app/data                      # base SQLite, secret.key y clave del túnel (persistente)
+      - ./deploy/config.toml:/srv/app/deploy/config.toml:ro

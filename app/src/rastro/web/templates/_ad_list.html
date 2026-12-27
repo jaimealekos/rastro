@@ -1,0 +1,14 @@
+{% from "_photo.html" import photo %}
+{% for day in days %}
+<section aria-labelledby="day-{{ loop.index }}">
+  <h2 class="day" id="day-{{ loop.index }}">{{ day.title }}</h2>
+  <ul class="rows" role="list">
+    {% for row in day.ads %}
+    <li><a class="row{% if row.is_new %} new{% endif %}" href="{{ row.href }}" data-ad="{{ row.id }}" data-fragment="{{ row.fragment }}" data-search="{{ row.search_id }}"{% if row.current %} aria-current="true"{% endif %}>
+      {{ photo(row.image_url, 'row__photo') }}
+      <span class="row__text"><span class="row__title">{% if row.is_new %}<span class="vh">Sin ver: </span>{% endif %}{{ row.title }}</span><span class="row__meta">{{ row.meta }}</span></span>
+      <span class="row__price">{{ row.price_text }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}

@@ -1,0 +1,1 @@
+{% macro error(text, id='') %}{% if text %}<p class="field__error"{% if id %} id="{{ id }}"{% endif %}><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>{{ text }}</p>{% endif %}{% endmacro %}

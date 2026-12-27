@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block page_id %}activity{% endblock %}
+{% block title %}Actividad{% endblock %}
+{% block content %}
+<header class="head">
+  <h1>Actividad</h1>
+  <nav class="seg" aria-label="Filtrar por nivel">
+    <a class="seg__item" href="/activity" {% if not level %}aria-current="page"{% endif %}>Todos <span class="seg__count">{{ counts.all }}</span></a>
+    <a class="seg__item" href="/activity?level=info" {% if level == 'info' %}aria-current="page"{% endif %}>Info <span class="seg__count">{{ counts.info }}</span></a>
+    <a class="seg__item" href="/activity?level=warning" {% if level == 'warning' %}aria-current="page"{% endif %}>Avisos <span class="seg__count">{{ counts.warning }}</span></a>
+    <a class="seg__item" href="/activity?level=error" {% if level == 'error' %}aria-current="page"{% endif %}>Errores <span class="seg__count">{{ counts.error }}</span></a>
+  </nav>
+</header>
+<div class="body">
+
+{% for day in days %}
+<section class="log-day" aria-labelledby="day-{{ loop.index }}">
+  <h2 class="log-day__title" id="day-{{ loop.index }}">{{ day.title }}</h2>
+  <ol class="log card card--flush" role="list">
+    {% for entry in day.events %}
+    <li class="log__row" data-level="{{ entry.event.level }}">
+      <time class="log__time num" datetime="{{ entry.event.at.isoformat() }}">{{ entry.event.at.strftime('%H:%M:%S') }}</time>
+      <span class="log__level">
+        {% if entry.event.level == 'error' %}<span class="badge badge--danger"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Error</span>
+        {% elif entry.event.level == 'warning' %}<span class="badge badge--warn"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg>Aviso</span>
+        {% else %}<span class="badge badge--accent"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-info"/></svg>Info</span>{% endif %}
+      </span>
+      <span class="log__store">{{ entry.store_name }}</span>
+      <p class="log__msg">{{ entry.event.message }}</p>
+      {% if entry.event.item_id %}{% if entry.item_title %}<a class="log__item" href="/items/{{ entry.event.item_id }}">{{ entry.item_title }}</a>{% else %}<span class="log__item muted">Artículo borrado</span>{% endif %}{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% else %}
+<div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><h2>No hay eventos</h2><p>{{ 'Ningún evento de nivel ' ~ level_name ~ '.' if level else 'Aún no ha pasado nada que contar.' }}</p></div>
+{% endfor %}
+{% if more %}<p class="log__more">Se muestran los 200 eventos más recientes.</p>{% endif %}
+</div>
+{% endblock %}

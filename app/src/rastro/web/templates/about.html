@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block page_id %}about{% endblock %}
+{% block title %}Acerca de{% endblock %}
+{% block content %}
+<header class="head"><h1>Acerca de</h1></header>
+<div class="body">
+  {# El texto mide lo mismo de ancho que la marca. #}
+  <div class="about"><div class="about__column">
+    <div class="about__brand">{% with coin_px = 194 %}{% include "_brand.html" %}{% endwith %}</div>
+    <div class="about__text">
+      <p class="about__version">Rastro {{ version }}</p>
+      <p class="about__lead">{{ synopsis }}: Amazon.es, PcComponentes, MediaMarkt, El Corte Inglés, Casa del Libro, Back Market, Discogs, todocoleccion, Wallapop, eBay.es, IberLibro, Catawiki, Delcampe, MA-Shops, Milanuncios y Vinted</p>
+      <p>Monitorea el precio de un artículo, guarda su histórico y avisa por correo si sube o baja de un umbral. También en subastas, antes del cierre.</p>
+      <p>Guarda búsquedas recurrentes y avisa por correo si hay novedades. Opción de filtrar resubidos y por palabra clave.</p>
+      <h2 class="eyebrow">Créditos</h2>
+      <div class="about__credits">
+        <p><strong>Jaime Alekos Miralles</strong><br>Idea, diseño y dirección</p>
+        <p><a href="{{ repository_url }}#readme" rel="noopener">{{ repository_url }}</a></p>
+      </div>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

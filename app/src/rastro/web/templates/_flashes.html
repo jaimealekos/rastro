@@ -1,0 +1,11 @@
+{% if flashes %}
+<div class="flashes">
+  {% for f in flashes %}
+  <div class="flash flash--{{ f.kind }}" role="{{ 'alert' if f.kind == 'error' else 'status' }}">
+    <svg class="icon" aria-hidden="true"><use href="#{{ 'i-alert' if f.kind == 'error' else ('i-check' if f.kind == 'success' else 'i-info') }}"/></svg>
+    <p class="flash__text">{{ f.text }}{% if f.link_href %} <a href="{{ f.link_href }}">{{ f.link_text }}</a>{% endif %}</p>
+    <button class="btn btn--ghost btn--icon flash__close js-only" type="button" aria-label="Cerrar mensaje"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

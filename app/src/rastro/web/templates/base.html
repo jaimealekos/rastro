@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18181B" media="(prefers-color-scheme: dark)">
+  <title>{% if fired_count %}({{ fired_count }}) {% endif %}{% block title %}{% endblock %} · Rastro</title>
+  <link rel="icon" href="{{ asset_url('favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ asset_url('icono-180.png') }}">
+  <link rel="stylesheet" href="{{ asset_url('app.css') }}">
+  <script src="{{ asset_url('app.js') }}" defer></script>
+  {% if user %}
+  <link rel="stylesheet" href="/notificaciones/static/notificaciones.css?v={{ notificaciones_version }}">
+  <script src="/notificaciones/static/notificaciones.js?v={{ notificaciones_version }}" defer></script>
+  {% endif %}
+</head>
+<body class="page page--{% block page_id %}{% endblock %}">
+  <a class="skip btn btn--primary" href="#main">Saltar al contenido</a>
+  {% include "_icons.html" %}
+  <p class="vh" id="grip-help">Arrastra para cambiar el orden, o usa las flechas arriba y abajo.</p>
+  {% if user %}
+  <div class="app {% block app_class %}solo{% endblock %}{% if pane_open %} open{% endif %}">
+    {% include "_sidebar.html" %}
+    <div class="bell"><div data-notificaciones="campana" data-api="/notificaciones" data-alinear="izquierda" hidden></div></div>
+    <main id="main" class="list" tabindex="-1">
+      {% include "_flashes.html" %}
+      {{ self.content() }}
+    </main>
+    {% block pane %}{% endblock %}
+    {% include "_tabs.html" %}
+  </div>
+  {% else %}
+  <main id="main" class="{% block main_class %}auth{% endblock %}" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block page_id %}not-found{% endblock %}
+{% block title %}No encontrado{% endblock %}
+{% block content %}
+<section class="empty" aria-labelledby="empty-title">
+  <h2 id="empty-title">{{ message }}</h2>
+  <p><a href="/">Volver a Novedades</a></p>
+</section>
+{% endblock %}

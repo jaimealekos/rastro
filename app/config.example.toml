@@ -1,0 +1,127 @@
+# Configuración de Rastro.
+# Copia este fichero a config.toml y ajusta lo que necesites.
+# Todas las claves son opcionales: si falta una, se usa su valor por defecto.
+
+# Directorio de datos (base de datos y clave secreta). Relativo al directorio de trabajo si no es absoluto.
+data_dir = "data"
+
+# Interfaz de red en la que escucha el portal.
+host = "0.0.0.0"
+
+# Puerto del portal.
+port = 8079
+
+# Modo de funcionamiento: "live" (red) o "mock" (sin red).
+mode = "live"
+
+# Horas entre refrescos al arrancar; después manda el ajuste guardado en la base.
+default_refresh_hours = 24
+
+# Mínimo de horas permitido en el ajuste de refresco.
+min_refresh_hours = 1
+
+# Máximo de horas permitido en el ajuste de refresco.
+max_refresh_hours = 720
+
+# Horas entre pasadas de una búsqueda sin refresco propio.
+default_search_refresh_hours = 24
+
+# Mínimo de horas permitido en el refresco de una búsqueda.
+min_search_refresh_hours = 1
+
+# Máximo de páginas que se leen de una búsqueda en cada pasada.
+search_max_pages = 3
+
+# Pasadas seguidas sin resultados (tras haber tenido) antes de avisar una vez.
+search_empty_alert_after = 3
+
+# Días hacia atrás en los que se busca un resultado igual para marcar un anuncio como resubido.
+relist_window_days = 30
+
+# Hora del resumen (HH:MM). Solo al pasar de una versión anterior con correo; después, en Ajustes.
+search_digest_hour = "09:00"
+
+# Minutos de antelación con que se avisa del fin de una subasta.
+auction_alert_lead_minutes = 180
+
+# Azar aplicado al intervalo de refresco, hacia abajo: el intervalo real nunca supera el configurado.
+refresh_jitter_ratio = 0.1
+
+# Hueco mínimo en segundos entre dos peticiones a la misma tienda por la misma ruta.
+request_gap_seconds = 120.0
+
+# Azar añadido al hueco, uniforme entre 0 y este valor en segundos (de 2 a 12 min en total).
+request_jitter_seconds = 600.0
+
+# Tiempo máximo de espera de una petición, en segundos.
+request_timeout_seconds = 30.0
+
+# Escalera de retroceso ante bloqueo de una tienda, en minutos.
+backoff_minutes = [240, 480, 720]
+
+# Azar al alza sobre cada escalón de retroceso, en proporción entre 0 y 0.5.
+backoff_jitter_ratio = 0.2
+
+# Horas que dura la memoria de la escalera: un bloqueo nuevo dentro de ese plazo sube de escalón.
+backoff_memory_hours = 12
+
+# Minutos de espera tras un error de red (no un bloqueo) antes de reintentar la lectura.
+network_retry_minutes = 60
+
+# Minutos de pausa cruzada de toda la tienda tras un bloqueo, además de la pausa por ruta.
+block_cooldown_minutes = 180
+
+# Azar añadido a la pausa cruzada, uniforme entre 0 y este valor en minutos.
+block_cooldown_jitter_minutes = 60
+
+# Minutos que descansa una ruta al volver a responder tras un bloqueo, antes de usarla otra vez.
+recovery_rest_minutes = 60
+
+# Azar añadido a ese descanso, uniforme entre 0 y este valor en minutos.
+recovery_rest_jitter_minutes = 30
+
+# Franja de silencio en hora local (`timezone`); vacía ("") para desactivarla.
+quiet_hours = "00:00-08:00"
+
+# Minutos de adelanto, al azar, de una lectura que caiga dentro de la franja de silencio.
+quiet_advance_minutes = 120
+
+# Minutos máximos, al azar y por tienda, que se espera tras acabar el silencio antes de leerla.
+quiet_wake_spread_minutes = 90
+
+# Rutas de salida a internet, aparte de la directa (sin proxy).
+# Cada clave es un nombre en minúsculas (letras, dígitos, «-» o «_», distinto de "directa")
+# y cada valor una URL con esquema socks5, socks5h, http o https.
+# [proxies]
+# secundaria = "socks5h://127.0.0.1:1080"
+
+# Segundos entre vueltas del bucle principal.
+loop_interval_seconds = 60
+
+# Días que dura una sesión del portal antes de caducar.
+session_days = 30
+
+# Servidor SMTP. Solo al pasar de una versión anterior con correo; después, en Ajustes.
+smtp_host = "smtp.gmail.com"
+
+# Puerto SMTP (sobre SSL). Igual que el anterior.
+smtp_port = 465
+
+# Zona horaria IANA.
+timezone = "Europe/Madrid"
+
+# Nivel de registro: DEBUG, INFO, WARNING o ERROR.
+log_level = "INFO"
+
+# Latitud usada en las búsquedas de Wallapop (por defecto, Madrid). Entre -90 y 90.
+wallapop_latitude = 40.4168
+
+# Longitud usada en las búsquedas de Wallapop (por defecto, Madrid). Entre -180 y 180.
+wallapop_longitude = -3.7038
+
+# URL pública exacta que se da de alta en eBay para los avisos de cuentas borradas.
+# Vacía apaga la función; si no está vacía debe ser https con host.
+ebay_deletion_endpoint = ""
+
+# Puerto local del SOCKS5 que abre el túnel SSH (entero entre 1 y 65535).
+tunnel_socks_port = 18080

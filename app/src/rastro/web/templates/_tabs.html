@@ -1,0 +1,6 @@
+<nav class="tabs" aria-label="Secciones">
+  <a href="/" {% if page_id == 'home' %}aria-current="page"{% endif %}>Novedades</a>
+  <a href="/prices" {% if page_id in ('prices', 'item') %}aria-current="page"{% endif %}>Precios</a>
+  <a href="/searches" {% if page_id in ('searches', 'search', 'search_new') %}aria-current="page"{% endif %}>Búsquedas</a>
+  <a href="/settings" {% if page_id in ('settings', 'activity', 'about') %}aria-current="page"{% endif %}>Ajustes</a>
+</nav>

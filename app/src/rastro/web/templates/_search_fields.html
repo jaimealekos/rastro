@@ -1,0 +1,42 @@
+{% from "_icon_error.html" import error %}
+{# Campos comunes del alta y de la edición. `form`, `errors` y los límites vienen de la página. #}
+<div class="field">
+  <label class="field__label" for="f-query">Qué buscar</label>
+  <input class="input" id="f-query" name="query_text" type="text" spellcheck="false" autocomplete="off" autocapitalize="none" required value="{{ form.query_text or '' }}" {% if errors.query_text %}aria-invalid="true"{% endif %} aria-describedby="f-query-hint">
+  <p class="field__hint" id="f-query-hint">Las comillas cuentan: "tintin" busca la frase exacta.{% if search %} Cambiar el texto, la categoría o ampliar el rango de precio reinicia el punto de partida: la siguiente pasada lo fija sin avisar.{% endif %}</p>
+  {{ error(errors.query_text) }}
+</div>
+<div class="pair">
+  <div class="field">
+    <label class="field__label" for="f-min">Precio mínimo</label>
+    <div class="affix"><input class="input" id="f-min" name="min_price" type="text" inputmode="decimal" autocomplete="off" value="{{ form.min_price or '' }}" {% if errors.min_price %}aria-invalid="true"{% endif %}><span class="affix__unit" aria-hidden="true">€</span></div>
+    {{ error(errors.min_price) }}
+  </div>
+  <div class="field">
+    <label class="field__label" for="f-max">Precio máximo</label>
+    <div class="affix"><input class="input" id="f-max" name="max_price" type="text" inputmode="decimal" autocomplete="off" value="{{ form.max_price or '' }}" {% if errors.max_price %}aria-invalid="true"{% endif %}><span class="affix__unit" aria-hidden="true">€</span></div>
+    {{ error(errors.max_price) }}
+  </div>
+</div>
+<div class="field">
+  <label class="field__label" for="f-excluded">Palabras excluidas</label>
+  <input class="input" id="f-excluded" name="excluded_words" type="text" autocomplete="off" placeholder="copia, réplica" value="{{ form.excluded_words or '' }}">
+  <p class="field__hint">Separadas por comas. Se descarta el anuncio si su título contiene alguna.</p>
+</div>
+<div class="pair">
+  <div class="field">
+    <label class="field__label" for="f-refresh">Buscar cada</label>
+    <div class="affix"><input class="input" id="f-refresh" name="refresh_hours" type="number" inputmode="numeric" min="{{ min_search_refresh }}" step="1" placeholder="{{ default_search_refresh }}" value="{{ form.refresh_hours or '' }}" {% if errors.refresh_hours %}aria-invalid="true"{% endif %}><span class="affix__unit" aria-hidden="true">h</span></div>
+    <p class="field__hint">Vacío: cada {{ default_search_refresh }} h. Mínimo, {{ min_search_refresh }} h.</p>
+    {{ error(errors.refresh_hours) }}
+  </div>
+  <div class="field">
+    <label class="field__label" for="f-category">Categoría</label>
+    <input class="input" id="f-category" name="category" type="text" autocomplete="off" spellcheck="false" value="{{ form.category or '' }}">
+    <p class="field__hint">El identificador que usa la tienda en su dirección.</p>
+  </div>
+</div>
+<div class="field">
+  <label class="choice"><input type="checkbox" name="suppress_relists" value="1" {% if form.suppress_relists %}checked{% endif %}> Omitir artículos repetidos</label>
+  <p class="field__hint">No avisa de anuncios resubidos (mismo título y precio en los últimos {{ relist_window_days }} días) ni de los antiguos que reaparecen.</p>
+</div>

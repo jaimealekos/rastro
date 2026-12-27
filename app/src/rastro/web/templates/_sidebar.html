@@ -1,0 +1,31 @@
+<nav class="side" aria-label="Principal">
+  <a class="brand" href="/">{% include "_brand.html" %}</a>
+  <a class="side__main" href="/" {% if page_id == 'home' %}aria-current="page"{% endif %}>Novedades
+    <span class="count count--total" data-unseen-total {% if not sidebar.new_total %}hidden{% endif %} title="Anuncios sin ver">{{ sidebar.new_total }}</span></a>
+  <div class="shops">
+    {% for shop in sidebar.shops %}
+    <section class="shop" aria-labelledby="side-{{ shop.id }}">
+      <h2 id="side-{{ shop.id }}"><a href="/searches#search-store-{{ shop.id }}">{{ shop.name }}</a></h2>
+      <ul class="shop__list" role="list" data-reorder-url="/searches/reorder" data-reorder-key="source_id" data-reorder-store="{{ shop.id }}">
+        {% for entry in shop.searches %}
+        <li class="shop__item" data-id="{{ entry.id }}">
+          <button type="button" class="grip js-only" aria-label="Mover «{{ entry.text }}»" aria-describedby="grip-help"><svg class="icon" aria-hidden="true"><use href="#i-grip"/></svg></button>
+          <a class="shop__link{% if not entry.active %} is-off{% endif %}" href="/searches/{{ entry.id }}" {% if current_search_id == entry.id %}aria-current="page"{% endif %}><span class="shop__name">{{ entry.text }}{% if not entry.active %}<span class="vh"> (en pausa)</span>{% endif %}</span>
+            <span class="count" data-unseen-search="{{ entry.id }}" {% if not entry.unseen %}hidden{% endif %} title="Anuncios sin ver">{{ entry.unseen }}</span></a>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="side__saved" role="status" aria-live="polite" data-reorder-status></p>
+    </section>
+    {% endfor %}
+  </div>
+  <a class="side__add" href="/searches/new" {% if page_id == 'search_new' %}aria-current="page"{% endif %}>+ Nueva búsqueda</a>
+  <a class="side__prices" href="/prices" {% if page_id in ('prices', 'item') %}aria-current="page"{% endif %}><b>Precios</b>
+    <span>{{ sidebar.items_total }} {{ 'artículo' if sidebar.items_total == 1 else 'artículos' }}{% if sidebar.items_fired %}, <em>{{ sidebar.items_fired }} con aviso</em>{% elif sidebar.items_total %} {{ 'vigilado' if sidebar.items_total == 1 else 'vigilados' }}{% endif %}</span></a>
+  <div class="side__foot">
+    <a href="/activity" {% if page_id == 'activity' %}aria-current="page"{% endif %}>Actividad</a>
+    <a href="/settings" {% if page_id == 'settings' %}aria-current="page"{% endif %}>Ajustes</a>
+    <a href="/about" {% if page_id == 'about' %}aria-current="page"{% endif %}>Acerca de</a>
+    <a class="side__status" data-kind="{{ sidebar.status.kind }}" href="/activity" title="{{ sys_summary_text }}">{{ sidebar.status.text }}<span class="vh">. {{ sys_summary_text }}</span></a>
+  </div>
+</nav>

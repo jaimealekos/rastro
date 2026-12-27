@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_icon_error.html" import error %}
+{% from "_photo.html" import photo %}
+{% block page_id %}search-new{% endblock %}
+{% block title %}Nueva búsqueda{% endblock %}
+{% block content %}
+<header class="head"><h1>Nueva búsqueda</h1><p>Rastro te avisa de los anuncios que salgan a partir de ahora.</p></header>
+<div class="body body--split">
+  <form class="stack" method="post" action="/searches">
+    <div class="field">
+      <label class="field__label" for="f-source">Tienda</label>
+      <select class="input" id="f-source" name="source_id" {% if errors.source_id %}aria-invalid="true"{% endif %}>
+        {% for source in sources %}
+        <option value="{{ source.id }}" {% if form.source_id == source.id %}selected{% endif %} {% if not source.configured %}disabled{% endif %}>{{ source.name }}{% if not source.configured %} (sin configurar){% endif %}</option>
+        {% endfor %}
+      </select>
+      {{ error(errors.source_id) }}
+      {% if not ebay_configured %}<p class="field__hint">eBay: configura las credenciales en <a href="/settings#h-ebay">Ajustes</a>.</p>{% endif %}
+    </div>
+    {% include "_search_fields.html" %}
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit" data-loading-label="Guardando…">Guardar búsqueda</button>
+      <button class="btn btn--secondary" type="submit" formaction="/searches/preview">Probar</button>
+    </div>
+  </form>
+  {% if preview is not none %}
+  <section class="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title">Vista previa de {{ preview_source }}</h2>
+    {% if preview %}
+    <p class="muted">Los anuncios atenuados quedan fuera por tus filtros.</p>
+    <ul class="rows" role="list">
+      {% for row in preview %}
+      <li><a class="row{% if not row.kept %} result--dropped{% endif %}" href="{{ row.listing.url|safe_url }}" target="_blank" rel="noopener noreferrer">
+        {{ photo(row.listing.image_url, 'row__photo') }}
+        <span class="row__text"><span class="row__title">{{ row.listing.title }}</span>{% if row.auction_text or not row.kept %}<span class="row__meta">{{ row.auction_text }}{% if not row.kept %}{% if row.auction_text %} · {% endif %}Descartado{% endif %}</span>{% endif %}</span>
+        <span class="row__price">{{ row.price_text }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Sin resultados para esa búsqueda.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

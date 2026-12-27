@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page_id %}home{% endblock %}
+{% block app_class %}{% endblock %}
+{% block title %}Novedades{% endblock %}
+{% block content %}
+<header class="head">
+  <h1>Novedades</h1>
+  <p>{% if unseen_in_view %}<span data-unseen-some><span data-unseen>{{ unseen_in_view }}</span> sin ver</span><span data-unseen-none hidden>Lo has visto todo</span>{% else %}Lo has visto todo{% endif %}</p>
+  {% if filter_stores %}
+  <div class="bar">
+    <nav class="chips" aria-label="Filtrar por tienda">
+      <a class="chip" href="/" {% if not store_filter %}aria-current="page"{% endif %}>Todas</a>
+      {% for store in filter_stores %}<a class="chip" href="/?store={{ store.id }}" {% if store_filter == store.id %}aria-current="page"{% endif %}>{{ store.name }}</a>{% endfor %}
+    </nav>
+    {% if unseen_in_view %}
+    <form class="bar__end" data-unseen-some method="post" action="/seen"><input type="hidden" name="max_id" value="{{ max_result_id }}">{% if store_filter %}<input type="hidden" name="source_id" value="{{ store_filter }}">{% endif %}<button class="btn btn--quiet" type="submit">Marcar todo como visto</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</header>
+{% include "_ad_list.html" %}
+{% if limited %}<p class="list__end">Estos son los 100 anuncios más recientes. Los anteriores están en cada búsqueda.</p>{% endif %}
+{% if not days %}
+<section class="empty" aria-labelledby="empty-title">
+  <h2 id="empty-title">{% if filter_stores %}Todavía no ha salido ningún anuncio nuevo{% else %}Todavía no vigilas ninguna búsqueda{% endif %}</h2>
+  <p>{% if filter_stores %}La primera pasada de cada búsqueda guarda lo que ya había. A partir de ahí, lo nuevo aparece aquí.{% else %}Escribe qué buscas en una tienda y aquí verás los anuncios según salgan.{% endif %}</p>
+  {% if not filter_stores %}<a class="btn btn--primary" href="/searches/new">Nueva búsqueda</a>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
+{% block pane %}<aside class="pane" id="pane" aria-label="Anuncio" tabindex="-1">{% if ad %}{% include "_ad_pane.html" %}{% endif %}</aside>{% endblock %}

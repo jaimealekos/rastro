@@ -16,7 +16,7 @@
 
 <p align="center"><!-- DESARROLLO_PROGRAMA -->Monitorea el precio de un artículo, guarda su histórico y manda una alerta<br>si sube o baja de&nbsp;un&nbsp;umbral. También en subastas, antes&nbsp;del&nbsp;cierre.<br><br>Guarda búsquedas recurrentes y manda una alerta si&nbsp;hay&nbsp;novedades.<!-- /DESARROLLO_PROGRAMA --></p>
 
-<p align="center"><a href="https://github.com/jaimealekos/rastro/releases/latest"><strong>Descargar Rastro</strong></a>: se arranca con Docker Compose o Python y se usa desde&nbsp;el&nbsp;navegador</p>
+<p align="center"><a href="https://github.com/jaimealekos/rastro/releases/latest"><strong>Descargar</strong></a></p>
 
 ![Novedades: últimos anuncios de todas las búsquedas](docs/screenshots/01-novedades.png)
 

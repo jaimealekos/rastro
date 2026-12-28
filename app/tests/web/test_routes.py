@@ -439,7 +439,7 @@ def test_activity_filtra_cuenta_y_agrupa_por_dia(tmp_path: Path) -> None:
         assert 'Errores <span class="seg__count">1</span>' in todos.text
 
 
-def test_acerca_de_exige_sesion_y_se_enlaza_desde_el_menu_y_ajustes(tmp_path: Path) -> None:
+def test_acerca_de_exige_sesion_y_se_abre_con_la_moneda(tmp_path: Path) -> None:
     app = make_app(tmp_path)
     with TestClient(app) as client:
         _setup_user(client)
@@ -455,7 +455,11 @@ def test_acerca_de_exige_sesion_y_se_enlaza_desde_el_menu_y_ajustes(tmp_path: Pa
         assert pagina.text.count('sizes="48px"') == 2
         for image in ("anverso-144", "anverso-480", "reverso-144", "reverso-480"):
             assert client.get(f"/static/moneda-{image}.webp").status_code == 200
-        assert '<a href="/about" aria-current="page">Acerca de</a>' in pagina.text
+        # Se abre con la moneda del menú; sin menú (móvil), con el botón de Ajustes.
+        moneda = re.search(r'<a class="brand__coin" href="/about"[^>]*>', pagina.text).group(0)
+        assert 'aria-label="Acerca de Rastro"' in moneda and 'aria-current="page"' in moneda
+        assert '<a class="brand__name" href="/">' in pagina.text
+        assert client.get("/prices").text.count('href="/about"') == 1
         assert client.get("/settings").text.count('href="/about"') == 2
 
         client.cookies.clear()

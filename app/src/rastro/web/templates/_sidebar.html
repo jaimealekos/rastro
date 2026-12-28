@@ -1,5 +1,8 @@
 <nav class="side" aria-label="Principal">
-  <a class="brand" href="/">{% include "_brand.html" %}</a>
+  <div class="brand">
+    <a class="brand__coin" href="/about" title="Acerca de" aria-label="Acerca de Rastro" {% if page_id == 'about' %}aria-current="page"{% endif %}>{% include "_coin.html" %}</a>
+    <a class="brand__name" href="/">{% include "_wordmark.html" %}</a>
+  </div>
   <a class="side__main" href="/" {% if page_id == 'home' %}aria-current="page"{% endif %}>Novedades
     <span class="count count--total" data-unseen-total {% if not sidebar.new_total %}hidden{% endif %} title="Anuncios sin ver">{{ sidebar.new_total }}</span></a>
   <div class="shops">
@@ -25,7 +28,6 @@
   <div class="side__foot">
     <a href="/activity" {% if page_id == 'activity' %}aria-current="page"{% endif %}>Actividad</a>
     <a href="/settings" {% if page_id == 'settings' %}aria-current="page"{% endif %}>Ajustes</a>
-    <a href="/about" {% if page_id == 'about' %}aria-current="page"{% endif %}>Acerca de</a>
     <a class="side__status" data-kind="{{ sidebar.status.kind }}" href="/activity" title="{{ sys_summary_text }}">{{ sidebar.status.text }}<span class="vh">. {{ sys_summary_text }}</span></a>
   </div>
 </nav>

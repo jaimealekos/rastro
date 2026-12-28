@@ -1,0 +1,7 @@
+{# La moneda gira con `--coin` (app.css, 5.1). `coin_px`: diámetro en pantalla, para que el navegador elija la imagen. #}
+{% macro coin_face(side) %}<img src="{{ asset_url('moneda-' ~ side ~ '-144.webp') }}" srcset="{{ asset_url('moneda-' ~ side ~ '-144.webp') }} 144w, {{ asset_url('moneda-' ~ side ~ '-480.webp') }} 480w" sizes="{{ coin_px or 48 }}px" alt="" width="48" height="48" draggable="false">{% endmacro %}
+<span class="coin" aria-hidden="true"><span class="coin__body">
+  <i></i><i></i><i></i><i></i><i></i><b></b>
+  <span class="coin__face">{{ coin_face('anverso') }}</span>
+  <span class="coin__face coin__face--back">{{ coin_face('reverso') }}</span>
+</span></span>

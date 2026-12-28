@@ -12,7 +12,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776ab">
 </p>
 
-<p align="center"><strong><!-- SINOPSIS_PROGRAMA -->Vigilante de mercados digitales:<br />Amazon, PcComponentes, Discogs, Todocolección, Wallapop, eBay.es y otros<!-- /SINOPSIS_PROGRAMA --></strong></p>
+<p align="center"><strong><!-- SINOPSIS_PROGRAMA -->Vigilante de mercados digitales:<br>Amazon, PcComponentes, Discogs, Todocolección, Wallapop, eBay.es y otros<!-- /SINOPSIS_PROGRAMA --></strong></p>
 
 <p align="center"><!-- DESARROLLO_PROGRAMA -->Monitorea el precio de un artículo, guarda su histórico y manda una alerta<br>si sube o baja de&nbsp;un&nbsp;umbral. También en subastas, antes&nbsp;del&nbsp;cierre.<br><br>Guarda búsquedas recurrentes y manda una alerta si&nbsp;hay&nbsp;novedades.<!-- /DESARROLLO_PROGRAMA --></p>
 

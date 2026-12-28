@@ -23,7 +23,7 @@ def test_readme_lleva_los_textos_del_programa(name):
 
 
 def test_largo_de_los_textos():
-    # La sinopsis cabe en una línea aunque nombre las tiendas.
+    # La sinopsis nombra las tiendas; en el README va en dos líneas.
     assert len(rastro.SINOPSIS_PROGRAMA) <= 105
     assert len(rastro.DESARROLLO_PROGRAMA) <= 350
 

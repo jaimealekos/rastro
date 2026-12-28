@@ -172,6 +172,9 @@
   /* Marca: medidas del manual de disegno (capítulo 04), en em del nombre. La moneda va mayor que la letra y centrada con ella. */
   .brand, .auth__brand, .about__brand { display: flex; align-items: center; gap: 0.22em; font-size: 44px; line-height: 0; }
   .wordmark { width: 2.942em; height: 0.728em; flex: none; overflow: visible; }
+  .brand > a { display: flex; flex: none; }
+  .brand__coin { border-radius: 50%; }
+  .side .brand > a:focus-visible { outline-offset: 3px; }
 }
 
 /* ── 5.1 Moneda ────────────────────────────────────────── */
